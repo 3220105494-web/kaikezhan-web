@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* 品牌蓝：全站唯一强调色（企业级克制用色，见 docs/05 §1 UI 选型） */
+@theme {
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dde8fe;
+  --color-brand-200: #c2d5fd;
+  --color-brand-300: #98b8fb;
+  --color-brand-400: #6793f7;
+  --color-brand-500: #4270f2;
+  --color-brand-600: #2b54e8;
+  --color-brand-700: #2243cd;
+  --color-brand-800: #2139a6;
+  --color-brand-900: #203483;
+}
+
+/* 固定浅色主题（后台产品不随系统暗色切换） */
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #f8fafc;
+  color: #1a1d24;
+}
+
+/* 页面入场：克制的上浮淡入，配合 inline animation-delay 逐块错开 */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in {
+  animation: rise-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* 细滚动条（词表等长列表区域） */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 发音声波条：播放时上下跳动（SpeakButton 喇叭图标后） */
+@keyframes speak-wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.speak-bar {
+  transform-origin: bottom;
+  transform: scaleY(0.4);
+}
+.speak-wave {
+  animation: speak-wave 0.9s ease-in-out infinite;
+}

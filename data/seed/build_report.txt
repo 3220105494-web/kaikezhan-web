@@ -1,0 +1,32 @@
+===== 双词库构建报告 =====
+词条总数: 3287（含短语词条 553）
+考纲词数: 2219  (ECDICT zk=1601 + 中考核心=2133, 并集去重)
+教材词数: 2053（48 单元；7a-8b=2024新版，9=2012旧版）
+教材∩考纲: 1308
+教材词中非考纲: 745（专有名词/超纲词，如: ['a dream of red mansions', 'a few', 'a good read', 'absent from', 'accordion', 'adam', 'add sth to sth', 'adventure']）
+教材词组条目: 14（存 phrases.json，仅显示用）
+无释义词: 0 []
+无音标单字词: 53 ['app', 'badal', 'bruised', 'cba', 'cd', 'cm', 'confusing', 'dickon', 'dj', 'dr']
+无词性单字词: 22 ['children', 'cm', 'cola', 'e-mail', 'has', 'internet', 'kungfu', 'lausanne', 'pam', 'paragliding']
+
+===== 抽样 20 词（人工核验用）=====
+  complete         us=kəm'plit             uk=kəm'pliːt            pos=adj.       义=完成
+  ancient          us=ˈenʃənt              uk=ˈeɪnʃənt             pos=adj.       义=古代的；古老的
+  island           us='aɪlənd              uk='aɪlənd              pos=n.         义=岛屿
+  hello            us=həˈlo                uk=həˈləʊ               pos=interj.    义=你好；喂
+  grade            us=ɡred                 uk=greɪd                pos=n.         义=成绩
+  dessert          us=dɪ'zɝt               uk=dɪ'zɜːt              pos=n.         义=（饭后）甜点；甜食
+  clerk            us=klɝk                 uk=klɑːk                pos=n.         义=职员
+  teammate         us='tim'met             uk='tiːmmeɪt            pos=n.         义=同队队员；队友
+  caring           us='kεәriŋ              uk='kεәriŋ              pos=adj.       义=a. 有同情心的；表示或感到关怀或关心的
+  up               us=ʌp                   uk=ʌp                   pos=adj.       义=向上
+  pronunciation    us=prə,nʌnsɪ'eʃən       uk=prə,nʌnsɪ'eɪʃ(ə)n    pos=n.         义=发音；读音
+  argue            us='ɑrgjʊ               uk='ɑːgjuː              pos=vi.        义=争论，争吵
+  appear           us=ə'pɪr                uk=ə'pɪə                pos=vi.        义=似乎；显得；出现
+  check            us=tʃɛk                 uk=tʃek                 pos=n.         义=检查；餐馆账单
+  give             us=ɡɪv                  uk=gɪv                  pos=n.         义=给；赠予；送
+  habit            us='hæbɪt               uk='hæbɪt               pos=n.         义=习惯
+  sore             us=sɔr                  uk=sɔː                  pos=adj.       义=疼痛的，酸痛的
+  walk             us=wɔk                  uk=wɔːk                 pos=n.         义=行走；步行；散步
+  answer           us='ænsɚ                uk='ɑːnsə               pos=n.         义=回答，答复；答案
+  though           us=ðo                   uk=ðəʊ                  pos=adv.       义=虽然；尽管；；不过

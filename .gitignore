@@ -1,0 +1,18 @@
+# 项目根目录忽略规则（web/ 内部已有 web/.gitignore 覆盖其自身）
+
+# 原始大数据（PDF/词库转储，94MB，可重新获取）
+data/raw/
+
+# 审核数据包 / AI 生成中间产物（可重新生成）
+data/exports/
+data/seed/gen/
+
+# 本地产物：试听音频 / 截图 / 审查报告
+data/audio_samples/
+mobile-screenshots/
+音频试听/
+ocr_scan_report.txt
+
+# 本地/系统
+.DS_Store
+Thumbs.db

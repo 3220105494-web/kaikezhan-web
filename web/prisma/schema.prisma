@@ -1,0 +1,267 @@
+// 初中英语课课练背单词系统 - 数据模型
+// 说明：SQLite 不支持 enum，全部用 String + 应用层联合类型（见 src/types/domain.ts）
+// 词库数据模型与状态机设计见项目根 docs/05-architecture.md
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------- 用户与班级 ----------
+
+model User {
+  id           String   @id @default(cuid())
+  role         String // "TEACHER" | "STUDENT"
+  name         String
+  email        String   @unique
+  passwordHash String
+  grade        Int? // 学生年级 7/8/9
+  createdAt    DateTime @default(now())
+
+  classes      Class[]
+  classMembers ClassMember[]
+  wordStates   WordState[]
+  plans        StudentPlan[]
+  checkIns     CheckIn[]
+  reviewLogs   ReviewLog[]
+  wordbook     WordbookItem[]
+  assignments  Assignment[]  @relation("TeacherAssignments")
+  pushSubs     PushSubscription[]
+
+  @@map("users")
+}
+
+model Class {
+  id         String   @id @default(cuid())
+  name       String
+  inviteCode String   @unique
+  teacherId  String
+  createdAt  DateTime @default(now())
+
+  teacher     User          @relation(fields: [teacherId], references: [id])
+  members     ClassMember[]
+  assignments Assignment[]
+
+  @@index([teacherId])
+  @@map("classes")
+}
+
+model ClassMember {
+  classId   String
+  studentId String
+  joinedAt  DateTime @default(now())
+
+  class   Class @relation(fields: [classId], references: [id])
+  student User  @relation(fields: [studentId], references: [id])
+
+  @@id([classId, studentId])
+  @@index([studentId])
+  @@map("class_members")
+}
+
+// ---------- 双词库 ----------
+
+// 统一词条实体：考纲库与教材单元库共享同一词条
+model Word {
+  id          String  @id @default(cuid())
+  word        String  @unique
+  phoneticUs  String?
+  phoneticUk  String?
+  translation String // 中文释义（多义用 / 或 ；分隔）
+  pos         String? // 词性
+  exampleEn   String?
+  exampleCn   String?
+  enDefinition String? // 英释（提示阶梯第二级：错→例句→英释→中释）
+  exampleReviewed Boolean @default(false) // 例句/英释是否已人工过审（数据包流转）
+  frequency   Int? // 词频（ECDICT bnc/frq，难度分级用）
+  isPhrase    Boolean @default(false) // 多词短语（不做拼写检测）
+  inKaogang   Boolean @default(false) // 是否考纲词
+  inTextbook  Boolean @default(false) // 是否教材词
+
+  wordListWords   WordListWord[]
+  assignmentWords AssignmentWord[]
+  wordStates      WordState[]
+  reviewLogs      ReviewLog[]
+  wordbook        WordbookItem[]
+
+  @@map("words")
+}
+
+model WordList {
+  id      String  @id @default(cuid())
+  listId  String  @unique // 业务 ID："kaogang" / "7a_u_starter-unit-1"
+  name    String
+  type    String // "KAOGANG" | "TEXTBOOK"
+  grade   Int? // 7/8/9（教材库）
+  volume  String? // "7a" "7b" "8a" "8b" "9"（考纲库为空）
+  edition String? // 教材版本："2024新版" | "2012旧版"
+  unit    String? // "Starter Unit 1" / "Unit 2"（考纲库为空）
+
+  words WordListWord[]
+
+  @@map("word_lists")
+}
+
+model WordListWord {
+  wordListId String
+  wordId     String
+  orderIndex Int
+
+  wordList WordList @relation(fields: [wordListId], references: [id])
+  word     Word     @relation(fields: [wordId], references: [id])
+
+  @@id([wordListId, wordId])
+  @@map("word_list_words")
+}
+
+// ---------- 课课练 ----------
+
+model Assignment {
+  id         String    @id @default(cuid())
+  title      String
+  teacherId  String
+  classId    String
+  dueDate    DateTime?
+  status     String    @default("ACTIVE") // "ACTIVE" | "CLOSED"
+  sourceType String // "WORDLIST" | "CUSTOM"
+  wordListId String? // sourceType=WORDLIST 时必填
+  createdAt  DateTime  @default(now())
+
+  teacher User             @relation("TeacherAssignments", fields: [teacherId], references: [id])
+  class   Class            @relation(fields: [classId], references: [id])
+  words   AssignmentWord[]
+
+  @@index([classId])
+  @@index([wordListId])
+  @@map("assignments")
+}
+
+// 发布时固化词集快照（词库后续修改不影响已发布任务）
+model AssignmentWord {
+  assignmentId String
+  wordId       String
+  orderIndex   Int
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id])
+  word       Word       @relation(fields: [wordId], references: [id])
+
+  @@id([assignmentId, wordId])
+  @@map("assignment_words")
+}
+
+// ---------- 学生 × 词 学习状态（核心表，见 05-architecture.md §4 状态机） ----------
+
+model WordState {
+  id                String    @id @default(cuid())
+  userId            String
+  wordId            String
+  assignmentId      String    @default("") // "" = 自主学习；非空 = 某课课练（无 FK 关系，避免空串外键约束）
+  planId            String?
+  status            String    @default("NEW") // "NEW" | "LEARNING" | "REVIEWING" | "KNOCKED"
+  // FSRS 卡片字段（ts-fsrs v6 序列化：state/stability/difficulty/due/reps/lapses）
+  fsrsState         Int       @default(0)
+  fsrsStability     Float     @default(0)
+  fsrsDifficulty    Float     @default(0)
+  fsrsDue           DateTime  @default(now())
+  fsrsReps          Int       @default(0)
+  fsrsLapses        Int       @default(0)
+  fsrsScheduledDays Int       @default(0)
+  fsrsElapsedDays   Int       @default(0)
+  fsrsLastReview    DateTime?
+  correctStreak     Int       @default(0) // 连续答对轮数（自动斩判定）
+  wrongCount        Int       @default(0) // 累计答错（错题本归集）
+  lastReviewedAt    DateTime?
+  nextReviewAt      DateTime?
+  createdAt         DateTime  @default(now())
+
+  user User         @relation(fields: [userId], references: [id])
+  word Word         @relation(fields: [wordId], references: [id])
+  plan StudentPlan? @relation(fields: [planId], references: [id])
+
+  @@unique([userId, wordId, assignmentId])
+  @@index([userId, status])
+  @@index([fsrsDue])
+  @@map("word_states")
+}
+
+// 每次作答流水（统计与"近 3 次作答记录"展示）
+model ReviewLog {
+  id           String   @id @default(cuid())
+  userId       String
+  wordId       String
+  assignmentId String?
+  questionType String // "DEFINITION" | "SPELL" | "SOUND" | "IMAGE"
+  correct      Boolean
+  durationMs   Int
+  reviewedAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  word Word @relation(fields: [wordId], references: [id])
+
+  @@index([userId, wordId, reviewedAt])
+  @@map("review_logs")
+}
+
+// 学生自主学习计划
+model StudentPlan {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  wordListId  String?
+  dailyTarget Int      @default(15) // 每日目标词数
+  status      String   @default("ACTIVE") // "ACTIVE" | "COMPLETED" | "PAUSED"
+  createdAt   DateTime @default(now())
+
+  user       User        @relation(fields: [userId], references: [id])
+  wordStates WordState[]
+
+  @@map("student_plans")
+}
+
+// 生词本（手动收藏，与错题本分开：收藏是人×词维度，WordState 是人×词×课课练）
+model WordbookItem {
+  id        String   @id @default(cuid())
+  userId    String
+  wordId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  word Word @relation(fields: [wordId], references: [id])
+
+  @@unique([userId, wordId])
+  @@map("wordbook_items")
+}
+
+// Web Push 订阅（复习提醒）：一台设备一条订阅，同一端点去重
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+// 打卡
+model CheckIn {
+  id           String  @id @default(cuid())
+  userId       String
+  date         String // "2026-08-16"
+  doneCount    Int     @default(0)
+  knockedCount Int     @default(0)
+  isMakeup     Boolean @default(false) // 是否补签（有限补签额度统计用）
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+  @@map("check_ins")
+}

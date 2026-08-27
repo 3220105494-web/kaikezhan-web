@@ -1,0 +1,62 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+/src/generated/prisma
+
+# 本地数据库
+*.db
+*.db-journal
+
+# 测试/工具残留
+.smoke_st.jwt
+dev-server.log
+.agents/
+.claude/
+.windsurf/
+
+# 冒烟测试截图（瞬态产物，每次运行变化）
+scripts/*.png
+smoke_*.png
+
+# edge-tts 批量生成的发音 mp3（data/scripts/generate_audio.py 生成）
+public/audio/
